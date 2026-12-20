@@ -17,7 +17,7 @@ page(k,`<div class=hero><img src="${C}" alt="Capa da Bíblia Sagrada"><div><smal
 if(k==='books'){page(k,'<h1>Bíblia</h1><input type=search id=q placeholder="Livro, palavra ou João 3:16" aria-label="Buscar na Bíblia" oninput="search()"><div id=list></div>');search()}
 if(k==='pray')prayer(b);
 if(k==='study')page(k,'<small>Biblioteca de apoio</small><h1>Estudos</h1>'+card('8 retratos','Personagens','gallery()')+card('Galileia','Atlas ilustrado','atlas(0)')+card('A a Z','Dicionário bíblico','dict()')+card('235 passagens','Versículos para meditar','meditate()'));
-if(k==='saved'){let keys=Object.keys(state.notes).reverse();page(k,'<h1>Meu espaço</h1>'+summaryPlan()+''+card('Retomar leitura',ref(state.pos),'read(...state.pos)')+`<div class=tools><button onclick="backup()">Exportar dados</button><button onclick="$('importer').click()">Importar dados</button><input hidden id=importer type=file accept=.json onchange="restore(this.files[0])"></div><h2>Favoritos e notas</h2>`+(keys.map(id=>{let a=id.split(',').map(Number);return card(ref(a),state.notes[id]||V[a[0]][a[1]][a[2]][1],'read('+id+')')}).join('')||'Toque em um versículo para guardar uma nota ou adicioná-lo aos favoritos.'))}
+if(k==='saved'){let keys=Object.keys(state.notes).reverse();page(k,'<h1>Meu espaço</h1><button class="full" onclick="transfer()">Levar minha leitura para a edição 5.0 →</button>'+summaryPlan()+''+card('Retomar leitura',ref(state.pos),'read(...state.pos)')+`<div class=tools><button onclick="backup()">Exportar dados</button><button onclick="$('importer').click()">Importar dados</button><input hidden id=importer type=file accept=.json onchange="restore(this.files[0])"></div><h2>Favoritos e notas</h2>`+(keys.map(id=>{let a=id.split(',').map(Number);return card(ref(a),state.notes[id]||V[a[0]][a[1]][a[2]][1],'read('+id+')')}).join('')||'Toque em um versículo para guardar uma nota ou adicioná-lo aos favoritos.'))}
 if(k==='about')page(k,'<h1>Sobre a edição</h1><article>Feito Por Jose Willame · Edição gratuita. A capa da edição impressa é ilustrativa. Esta versão não inclui o hinário.<p>Bíblia Livre © 2018 Diego Santos, Mario Sérgio e Marco Teles. <a href="https://ebible.org/porbr2018/copyright.htm">Fonte</a> · <a href="https://creativecommons.org/licenses/by/3.0/br/">CC BY 3.0 Brasil</a>. Texto adaptado da revisão 10, com ajustes de grafia, numeração, espaços, emendas em Nm 16,33, Jz 20,42, 2Sm 16,2 e Pv 23,25 e omissão de notas. As cores, estudos e orações são editoriais. Mapas esquemáticos sem escala.</p>Notas e progresso ficam neste navegador quando o armazenamento está disponível. Limpar dados ou mudar de aparelho pode causar perda. A narração usa a voz do dispositivo, que pode depender de serviços externos.</article>')
 }
 const high=[];V.forEach((b,k)=>b.forEach((c,j)=>c.forEach((v,i)=>{if(v[3])high.push([k,j,i])})));
@@ -216,4 +216,17 @@ function sendCard(share){
  },'image/png')
 }
 
-style();go('home')
+style();go('home');
+function transfer(){
+const [k,c,i]=state.pos;
+$('pop').innerHTML=`<small>Jornada Bíblica • 5.0</small><h2>Levar minha leitura</h2><p>Continue a partir de ${esc(ref(state.pos))} com suas notas, favoritos e capítulos lidos.</p><p>Baixe uma cópia e, na versão 5.0, abra <b>Salvos → Importar dados</b>. Entre na conta antes de importar se quiser sincronizar.</p><p class=muted>A cópia contém anotações pessoais em texto simples. Guarde o arquivo em local privado. A exportação não envia dados ao servidor.</p><button class="primary full" onclick="backup()">Baixar Minha-Jornada.json</button><button class="full" onclick="closePop()">Voltar</button>`;
+$('pop').showModal()
+}
+function incoming(){
+const m=location.hash.match(/^#ler=(\d{1,2})-(\d{1,3})-(\d{1,3})$/);
+if(!m)return;
+let k=+m[1]-1,c=+m[2]-1,i=V[k]?.[c]?.findIndex(v=>v[0]===m[3]);
+if(i>=0)read(k,c,i)
+}
+window.addEventListener('hashchange',incoming);
+incoming()

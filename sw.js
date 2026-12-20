@@ -1,4 +1,4 @@
-const prefix='jornada-'+self.registration.scope+'-', version=prefix+'pages-1.0';
+const prefix='jornada-'+self.registration.scope+'-', version=prefix+'pages-1.1';
 const resources=['index.html','app.js','dados.js','retratos.js','manifest.webmanifest','icone.svg','icon-192.png','icon-512.png'].map(x=>new URL(x,self.registration.scope).href);
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(resources))));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{

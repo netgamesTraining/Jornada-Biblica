@@ -9,7 +9,7 @@ function theme(){state.night=!state.night;style();store()}
 function resize(n){state.size=Math.min(34,Math.max(16,state.size+n));style();store()}
 const ref=([k,c,i])=>B[k].name+' '+(c+1)+':'+V[k][c][i][0], card=(a,b,f)=>'<button class=card onclick="'+f+'"><small>'+esc(a)+'</small>'+esc(b)+'</button>',btn=(a,f)=>'<button onclick="'+f+'">'+a+'</button>',select=(k,f)=>'<select aria-label="Livro" onchange="'+f+'">'+B.map((x,i)=>'<option value="'+i+'" '+(k===i?'selected':'')+'>'+x.name+'</option>').join('')+'</select>';
 const tabs=[['home','Início','M3 11 12 3 21 11V21H15V14H9V21H3Z'],['books','Bíblia','M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21'],['pray','Orações','M12 21L3 12C-2 4 8 1 12 7C16 1 26 4 21 12Z'],['study','Estudos','M3 6L12 2 21 6 12 10Z M3 11L12 15 21 11 M3 16L12 20 21 16'],['saved','Salvos','M5 3H19V21L12 16 5 21Z']];
-function page(k,t){reading=false;document.body.classList.remove("reading");stop();screenKey=k;$('main').innerHTML=t+'<footer>Feito Por Jose Willame · Edição gratuita · 1.7<br><button onclick="installInfo()">Instalação e offline</button> <button onclick="go(\'about\')">Créditos e privacidade</button></footer>';$('nav').innerHTML=tabs.map(([id,title,path])=>`<button class="${k===id?'active':''}" onclick="go('${id}')"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="${path}"/></svg>${title}</button>`).join('');scrollTo(0,0)}
+function page(k,t){reading=false;document.body.classList.remove("reading");stop();screenKey=k;$('main').innerHTML=t+'<footer>Feito Por Jose Willame · Edição gratuita · 1.8<br><button onclick="installInfo()">Instalação e offline</button> <button onclick="go(\'about\')">Créditos e privacidade</button></footer>';$('nav').innerHTML=tabs.map(([id,title,path])=>`<button class="${k===id?'active':''}" onclick="go('${id}')"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="${path}"/></svg>${title}</button>`).join('');scrollTo(0,0)}
 function go(k){originProfile=null;
 const [b,c,i]=state.pos;
 if(k==='home'){
@@ -23,10 +23,6 @@ if(k==='about')page(k,'<h1>Sobre a edição</h1><article>Feito Por Jose Willame 
 }
 const high=[];V.forEach((b,k)=>b.forEach((c,j)=>c.forEach((v,i)=>{if(v[3])high.push([k,j,i])})));
 let shelfMode=0;
-function supportBox(){
- $('pop').innerHTML=`<div class="giftbox"><small>Jornada Bíblica</small><h2>♡ Apoie esta obra</h2><p>${esc(edition.support||'Sua contribuição é voluntária e ajuda a manter esta Bíblia digital gratuita para todos.')}</p>${edition.pix?'<small>Chave Pix</small><p>'+esc(edition.pix)+'</p><button class="give" onclick="copyPix()">Copiar chave Pix</button><p>Confira o destinatário no aplicativo do banco antes de confirmar.</p>':'<p>As doações via Pix ainda não estão disponíveis. Você também pode ajudar compartilhando a Bíblia.</p>'}<button onclick="shareBible()">Compartilhar Bíblia</button><button onclick="closePop()">Fechar</button><p id="supportStatus" role="status"></p></div>`;
- $('pop').showModal()
-}
 async function shareBible(){let url=new URL('.',location.href).href;try{if(navigator.share)await navigator.share({title:'Jornada Bíblica',url});else{await navigator.clipboard.writeText(url);$('supportStatus').textContent='Link copiado'}}catch(e){if(e.name!=='AbortError')$('supportStatus').textContent=url}}
 function thumb(k){return 'mini/'+B[k].id+'.webp'}
 function art(k){return 'livros/'+B[k].id+'.webp'}
@@ -244,10 +240,9 @@ function sendCard(share){
 
 let edition=cleanEdition({books:{},images:{},prayers:{}});
 function applyEdition(x){edition=x;original.forEach((v,i)=>P[i]=x.prayers[i]||v);people.forEach((a,i)=>a[2]=x.images[i]||portraits[i])}
-async function copyPix(){try{await navigator.clipboard.writeText(edition.pix);$('supportStatus').textContent='Chave copiada'}catch{$('supportStatus').textContent='Selecione a chave para copiar'}}
 try{applyEdition(cleanEdition(JSON.parse(localStorage.getItem('jb-edicao-v1'))))}catch{}
 style();if(location.hash==='#harpa')hymnBook();else go(location.hash==='#biblioteca'?'books':location.hash==='#estudos'?'study':'home');
-getEdition().then(x=>{let changed=JSON.stringify(edition)!==JSON.stringify(x);applyEdition(x);if(changed&&screenKey==='home'&&!reading)go('home');localStorage.setItem('jb-edicao-v1',JSON.stringify(x))}).catch(()=>{});
+getEdition().then(x=>{let changed=JSON.stringify(edition)!==JSON.stringify(x);applyEdition(x);if(changed&&$('donation18')&&$('pop').open)supportBox(previewPeriod);if(changed&&screenKey==='home'&&!reading)go('home');localStorage.setItem('jb-edicao-v1',JSON.stringify(x))}).catch(()=>{});
 function transfer(){
 const [k,c,i]=state.pos;
 $('pop').innerHTML=`<small>Jornada Bíblica • 5.0</small><h2>Levar minha leitura</h2><p>Continue a partir de ${esc(ref(state.pos))} com suas notas, favoritos e capítulos lidos.</p><p>Baixe uma cópia e, na versão 5.0, abra <b>Salvos → Importar dados</b>. Entre na conta antes de importar se quiser sincronizar.</p><p class=muted>A cópia contém anotações pessoais em texto simples. Guarde o arquivo em local privado. A exportação não envia dados ao servidor.</p><button class="primary full" onclick="backup()">Baixar Minha-Jornada.json</button><button class="full" onclick="closePop()">Voltar</button>`;
@@ -261,3 +256,5 @@ if(i>=0)read(k,c,i)
 }
 window.addEventListener('hashchange',()=>{if(location.hash==='#harpa')hymnBook();else if(location.hash==='#estudos')go('study');else if(location.hash==='#biblioteca')go('books');else incoming()});
 incoming()
+
+launchGift();

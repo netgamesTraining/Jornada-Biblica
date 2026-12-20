@@ -26,7 +26,7 @@ function supportBox(preview=''){
  <small>Jornada Bíblica</small><div class="art" aria-hidden="true"></div>
  <h2 id="donationTitle">Apoie esta obra</h2>
  ${copy.split(/\n\n+/).map(s=>'<p>'+esc(s)+'</p>').join('')}
- ${edition.pix?`<div class="pixrow"><svg aria-hidden="true" viewBox="0 0 32 32" fill="currentColor"><path d="M8 7l5-5q3-3 6 0l5 5h-3l-5 5-5-5ZM8 25l5 5q3 3 6 0l5-5h-3l-5-5-5 5ZM6 9h4l5 5q1 1 2 0l5-5h4l5 5q2 2 0 4l-5 5h-4l-5-5q-1-1-2 0l-5 5H6l-5-5q-2-2 0-4Z"/></svg><div><b>Chave Pix</b><details id="pixDetail"><summary>•••• •••• · Ver chave</summary><code>${esc(edition.pix)}</code></details></div></div>
+ ${edition.pix?`<div class="pixrow"><svg aria-hidden="true" viewBox="0 0 32 32" fill="currentColor"><path d="M8 7l5-5q3-3 6 0l5 5h-3l-5 5-5-5ZM8 25l5 5q3 3 6 0l5-5h-3l-5-5-5 5ZM6 9h4l5 5q1 1 2 0l5-5h4l5 5q2 2 0 4l-5 5h-4l-5-5q-1-1-2 0l-5 5H6l-5-5q-2-2 0-4Z"/></svg><div><b>Chave Pix</b><details id="pixDetail"><summary><i aria-hidden="true">•••• ••••</i><span class="showKey">Ver chave</span><span class="hideKey">Ocultar chave</span></summary><code>${esc(edition.pix)}</code></details></div></div>
  <button class="copy18" onclick="copyPix()">${giftIcon('copy')} Copiar chave Pix</button>`:'<p>As doações via Pix ainda não estão disponíveis.</p>'}
  <div role="status" id="supportStatus"></div>
  ${edition.pix?'<div class="safe">'+giftIcon('safe')+' Confira o destinatário antes de confirmar.</div>':''}

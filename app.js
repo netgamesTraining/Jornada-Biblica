@@ -13,24 +13,43 @@ function go(k){originProfile=null;
 const [b,c,i]=state.pos;
 if(k==='home'){
 let day=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000),a=high[day%high.length],w=V[a[0]][a[1]][a[2]][1];
-page(k,`<div class=hero><img src="${esc(edition.images.cover||C)}" alt="Capa da Bíblia Sagrada"><div><small>Estudo e oração</small><h1>${esc(edition.title||"Bíblia Sagrada")}</h1><p>${ref(state.pos)}</p><button onclick="read(...state.pos)">${state.started?'Continuar leitura':'Começar leitura'} →</button></div></div>${edition.notice?'<article><small>Aviso</small><p>'+esc(edition.notice)+'</p></article>':''}${edition.pix?'<article><h2>Apoie esta obra</h2><p>'+esc(edition.support||'Contribuição voluntária via Pix.')+'</p><p style="overflow-wrap:anywhere">Chave Pix · '+esc(edition.pix)+'</p><button onclick="copyPix()">Copiar chave</button><p>Confira o destinatário no banco antes de confirmar.</p></article>':''}${summaryPlan()}<div class=row><h2>Personagens</h2><button onclick="gallery()">Ver todos</button></div><div class=rail>${tiles([7,0,2,3,5,6,1,4])}</div><article class=feature><small>Versículo do dia</small><p class=quote>${esc(w)}</p>${btn(ref(a)+' →','read('+a+')')}</article><div class=columns>${card('66 livros','Buscar na Bíblia',"go('books')")}${card('198 orações','Orar agora',"go('pray')")}${card('Galileia','Mapa ilustrado','atlas(0)')}${card('56 verbetes','Dicionário','dict()')}</div>`)}
-if(k==='books'){page(k,'<h1>Bíblia</h1><input type=search id=q placeholder="Livro, palavra ou João 3:16" aria-label="Buscar na Bíblia" oninput="search()"><div id=list></div>');search()}
+page(k,`<div class=hero><img src="${esc(edition.images.cover||C)}" alt="Capa da Bíblia Sagrada"><div><small>Estudo e oração</small><h1>${esc(edition.title||"Bíblia Sagrada")}</h1><p>${ref(state.pos)}</p><button onclick="read(...state.pos)">${state.started?'Continuar leitura':'Começar leitura'} →</button></div></div>${edition.notice?'<article><small>Aviso</small><p>'+esc(edition.notice)+'</p></article>':''}<button class="discover" onclick="go('books')"><img src="${art(b)}" alt=""><span>Livros da Bíblia<small>66 livros · Antigo e Novo Testamentos</small></span><b>›</b></button>${summaryPlan()}<div class=row><h2>Personagens</h2><button onclick="gallery()">Ver todos</button></div><div class=rail>${tiles([7,0,2,3,5,6,1,4])}</div><article class=feature><small>Versículo do dia</small><p class=quote>${esc(w)}</p>${btn(ref(a)+' →','read('+a+')')}</article><div class=columns>${card('66 livros','Buscar na Bíblia',"go('books')")}${card('198 orações','Orar agora',"go('pray')")}${card('Galileia','Mapa ilustrado','atlas(0)')}${card('56 verbetes','Dicionário','dict()')}</div>`)}
+if(k==='books'){page(k,'<small>Biblioteca ilustrada</small><h1>Livros da Bíblia</h1><input type=search id=q placeholder="Livro, palavra ou João 3:16" aria-label="Buscar na Bíblia" oninput="search()"><div class=switches id=choices></div><div id=list></div>');shelf(shelfMode)}
 if(k==='pray')prayer(b);
 if(k==='study')page(k,'<small>Biblioteca de apoio</small><h1>Estudos</h1>'+card('8 retratos','Personagens','gallery()')+card('Galileia','Atlas ilustrado','atlas(0)')+card('A a Z','Dicionário bíblico','dict()')+card('235 passagens','Versículos para meditar','meditate()'));
 if(k==='saved'){let keys=Object.keys(state.notes).reverse();page(k,'<h1>Meu espaço</h1><button class="full" onclick="transfer()">Levar minha leitura para a edição 5.0 →</button>'+summaryPlan()+''+card('Retomar leitura',ref(state.pos),'read(...state.pos)')+`<div class=tools><button onclick="backup()">Exportar dados</button><button onclick="$('importer').click()">Importar dados</button><input hidden id=importer type=file accept=.json onchange="restore(this.files[0])"></div><h2>Favoritos e notas</h2>`+(keys.map(id=>{let a=id.split(',').map(Number);return card(ref(a),state.notes[id]||V[a[0]][a[1]][a[2]][1],'read('+id+')')}).join('')||'Toque em um versículo para guardar uma nota ou adicioná-lo aos favoritos.'))}
 if(k==='about')page(k,'<h1>Sobre a edição</h1><article>Feito Por Jose Willame · Edição gratuita. A capa da edição impressa é ilustrativa. Esta versão não inclui o hinário.<p>Bíblia Livre © 2018 Diego Santos, Mario Sérgio e Marco Teles. <a href="https://ebible.org/porbr2018/copyright.htm">Fonte</a> · <a href="https://creativecommons.org/licenses/by/3.0/br/">CC BY 3.0 Brasil</a>. Texto adaptado da revisão 10, com ajustes de grafia, numeração, espaços, emendas em Nm 16,33, Jz 20,42, 2Sm 16,2 e Pv 23,25 e omissão de notas. As cores, estudos e orações são editoriais. Mapas esquemáticos sem escala.</p>Notas e progresso ficam neste navegador quando o armazenamento está disponível. Limpar dados ou mudar de aparelho pode causar perda. A narração usa a voz do dispositivo, que pode depender de serviços externos.</article>')
 }
 const high=[];V.forEach((b,k)=>b.forEach((c,j)=>c.forEach((v,i)=>{if(v[3])high.push([k,j,i])})));
+let shelfMode=0;
+function supportBox(){
+ $('pop').innerHTML=`<div class="giftbox"><small>Jornada Bíblica</small><h2>♡ Apoie esta obra</h2><p>${esc(edition.support||'Sua contribuição é voluntária e ajuda a manter esta Bíblia digital gratuita para todos.')}</p>${edition.pix?'<small>Chave Pix</small><p>'+esc(edition.pix)+'</p><button class="give" onclick="copyPix()">Copiar chave Pix</button><p>Confira o destinatário no aplicativo do banco antes de confirmar.</p>':'<p>As doações via Pix ainda não estão disponíveis. Você também pode ajudar compartilhando a Bíblia.</p>'}<button onclick="shareBible()">Compartilhar Bíblia</button><button onclick="closePop()">Fechar</button><p id="supportStatus" role="status"></p></div>`;
+ $('pop').showModal()
+}
+async function shareBible(){let url=new URL('.',location.href).href;try{if(navigator.share)await navigator.share({title:'Jornada Bíblica',url});else{await navigator.clipboard.writeText(url);$('supportStatus').textContent='Link copiado'}}catch(e){if(e.name!=='AbortError')$('supportStatus').textContent=url}}
+function art(k){return 'livros/'+B[k].id+'.webp'}
+function volume(k){let b=B[k];return `<button class="volume" onclick="chapters(${k})"><div><img loading="lazy" decoding="async" src="${art(k)}" alt=""><b>${String(k+1).padStart(2,'0')}</b></div><strong>${esc(b.name)}</strong><small>${b.count} ${b.count===1?'capítulo':'capítulos'}</small></button>`}
+function shelf(n){
+ shelfMode=n;
+ $('q').value='';
+ $('choices').innerHTML=['Todos','Antigo','Novo'].map((t,i)=>`<button aria-pressed="${i===n}" onclick="shelf(${i})">${t}</button>`).join('');
+ search()
+}
+function collection(){
+ return [1,2].filter(i=>!shelfMode||i===shelfMode).map(i=>`<div class="shelfHead"><h2>${i===1?'Antigo':'Novo'} Testamento</h2><small>${i===1?39:27} livros</small></div><div class="shelf">${B.map((b,k)=>(k<39)===(i===1)?volume(k):'').join('')}</div>`).join('')
+}
+
 function search(){
 let q=norm($('q').value).replace(/\s+/g,' '),t='';
-if(!q){B.forEach((b,k)=>{if(!k||k===39)t+='<h2>'+(k?'Novo':'Antigo')+' Testamento</h2>';t+=card(b.count+' capítulos',b.name,'chapters('+k+')')});$('list').innerHTML=t;return}
+$('choices').hidden=!!q;$('choices').style.display=q?'none':'flex';
+if(!q){$('list').innerHTML=collection();return}
 let m=q.match(/^(.+?)\s*(\d+)(?:[:,.](\d+))?$/);results=[];
-B.forEach((b,k)=>{let names=[b.name,b.short].map(norm);if(m){if((m[1].trim()==='jo'?k===(($('q').value.toLowerCase().includes('jó'))?17:42):names.includes(m[1].trim()))){let c=+m[2]-1;V[k][c]?.forEach((v,i)=>{if(!m[3]||v[0]===m[3])results.push([k,c,i])})}}else{if(names[0].includes(q))t+=card('Livro',b.name,'chapters('+k+')');if(q.length>=2)V[k].forEach((c,j)=>c.forEach((v,i)=>{if(norm(v[1]).includes(q))results.push([k,j,i])}))}});
-$('list').innerHTML=t+'<p>'+results.length+' versículo(s)</p><div id=hits></div>';offset=0;more()
+B.forEach((b,k)=>{let names=[b.name,b.short].map(norm);if(m){if((m[1].trim()==='jo'?k===(($('q').value.toLowerCase().includes('jó'))?17:42):names.includes(m[1].trim()))){let c=+m[2]-1;V[k][c]?.forEach((v,i)=>{if(!m[3]||v[0]===m[3])results.push([k,c,i])})}}else{if(names[0].includes(q))t+=volume(k);if(q.length>=2)V[k].forEach((c,j)=>c.forEach((v,i)=>{if(norm(v[1]).includes(q))results.push([k,j,i])}))}});
+$('list').innerHTML=(t?'<div class=shelf>'+t+'</div>':'')+'<p>'+results.length+' versículo(s)</p><div id=hits></div>';offset=0;more()
 }
 function more(){let t=results.slice(offset,offset+25).map(a=>card(ref(a),V[a[0]][a[1]][a[2]][1],'read('+a+')')).join('');offset+=25;$('next')?.remove();$('hits').insertAdjacentHTML('beforeend',t+(offset<results.length?'<button id=next onclick="more()">Mostrar mais</button>':''))}
 function meditate(){page('study',btn('‹ Estudos',"go('study')")+'<h2>Versículos para meditar</h2><div id=hits></div>');results=high;offset=0;more()}
-function chapters(k){page('books',btn('‹ Livros',"go('books')")+'<h1>'+B[k].name+'</h1>'+select(k,'chapters(+this.value)')+(edition.books[k]?'<article style="white-space:pre-wrap"><small>Introdução</small><p>'+esc(edition.books[k])+'</p></article>':'')+'<h2>Capítulos</h2><div class=grid>'+V[k].map((_,j)=>btn(j+1,'read('+k+','+j+')')).join('')+'</div>'+card('Oração',B[k].name,'prayer('+k+')'))}
+function chapters(k){page('books',btn('‹ Livros',"go('books')")+'<h1>'+B[k].name+'</h1>'+select(k,'chapters(+this.value)')+'<img class=panorama alt="" src="'+art(k)+'">'+(edition.books[k]?'<article style="white-space:pre-wrap"><small>Introdução</small><p>'+esc(edition.books[k])+'</p></article>':'')+'<h2>Capítulos</h2><div class=grid>'+V[k].map((_,j)=>btn(j+1,'read('+k+','+j+')')).join('')+'</div>'+card('Oração',B[k].name,'prayer('+k+')'))}
 function colored([n,w,c,g]){
 let html='',j=0,r=false;
 for(let x of w){if(!/\s/.test(x)){let on=c[j++]==='1';if(on!==r){html+=on?'<span class=red>':'</span>';r=on}}html+=esc(x)}
@@ -218,7 +237,7 @@ function sendCard(share){
 
 let edition=cleanEdition({books:{},images:{},prayers:{}});
 function applyEdition(x){edition=x;original.forEach((v,i)=>P[i]=x.prayers[i]||v);people.forEach((a,i)=>a[2]=x.images[i]||portraits[i])}
-async function copyPix(){try{await navigator.clipboard.writeText(edition.pix);toast('Chave copiada')}catch{toast('Selecione a chave para copiar')}}
+async function copyPix(){try{await navigator.clipboard.writeText(edition.pix);$('supportStatus').textContent='Chave copiada'}catch{$('supportStatus').textContent='Selecione a chave para copiar'}}
 try{applyEdition(cleanEdition(JSON.parse(localStorage.getItem('jb-edicao-v1'))))}catch{}
 style();go('home');
 getEdition().then(x=>{let changed=JSON.stringify(edition)!==JSON.stringify(x);applyEdition(x);if(changed&&screenKey==='home'&&!reading)go('home');localStorage.setItem('jb-edicao-v1',JSON.stringify(x))}).catch(()=>{});

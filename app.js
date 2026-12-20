@@ -3,7 +3,7 @@ let state={pos:[0,0,0],size:20,night:false,notes:{},started:false},screenKey='',
 try{Object.assign(state,JSON.parse(localStorage.getItem('jornada-pages-'+new URL('.',location.href).pathname))||{})}catch{}
 migrate(state);
 function toast(t){$('toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',2400)}
-function store(){try{localStorage.setItem('jornada-pages-'+new URL('.',location.href).pathname,JSON.stringify(state));return true}catch{toast('Dados mantidos só nesta sessão');return false}}
+function store(){try{localStorage.removeItem('jb-moved-v1');localStorage.setItem('jornada-pages-'+new URL('.',location.href).pathname,JSON.stringify(state));return true}catch{toast('Dados mantidos só nesta sessão');return false}}
 function style(){document.body.classList.toggle('dark',state.night);document.body.style.setProperty('--size',state.size+'px')}
 function theme(){state.night=!state.night;style();store()}
 function resize(n){state.size=Math.min(34,Math.max(16,state.size+n));style();store()}
@@ -18,7 +18,7 @@ page(k,`<div class=hero><img src="${esc(edition.images.cover||C)}" alt="Capa da 
 if(k==='books'){page(k,'<small>Biblioteca ilustrada</small><h1>Livros da Bíblia</h1><input type=search id=q placeholder="Livro, palavra ou João 3:16" aria-label="Buscar na Bíblia" oninput="search()"><div class=switches id=choices></div><div id=list></div>');shelf(shelfMode)}
 if(k==='pray')prayer(b);
 if(k==='study')studyHome();
-if(k==='saved'){let keys=Object.keys(state.notes).reverse();page(k,'<h1>Meu espaço</h1><button class="full" onclick="hymnBook(true)">★ Hinos favoritos</button><button class="full" onclick="journal()">Meu caderno · Diário espiritual</button><button class="full" onclick="transfer()">Levar minha leitura para a edição 5.0 →</button>'+summaryPlan()+''+card('Retomar leitura',ref(state.pos),'read(...state.pos)')+`<div class=tools><button onclick="backup()">Exportar dados</button><button onclick="$('importer').click()">Importar dados</button><input hidden id=importer type=file accept=.json onchange="restore(this.files[0])"></div><h2>Favoritos e notas</h2>`+(keys.map(id=>{let a=id.split(',').map(Number);return card(ref(a),state.notes[id]||V[a[0]][a[1]][a[2]][1],'read('+id+')')}).join('')||'Toque em um versículo para guardar uma nota ou adicioná-lo aos favoritos.'))}
+if(k==='saved'){let keys=Object.keys(state.notes).reverse();page(k,'<h1>Meu espaço</h1><button class="full" onclick="hymnBook(true)">★ Hinos favoritos</button><button class="full" onclick="journal()">Meu caderno · Diário espiritual</button><button class="full" onclick="transfer()">Transferir minha leitura →</button>'+summaryPlan()+''+card('Retomar leitura',ref(state.pos),'read(...state.pos)')+`<div class=tools><button onclick="backup()">Exportar dados</button><button onclick="$('importer').click()">Importar dados</button><input hidden id=importer type=file accept=.json onchange="restore(this.files[0])"></div><h2>Favoritos e notas</h2>`+(keys.map(id=>{let a=id.split(',').map(Number);return card(ref(a),state.notes[id]||V[a[0]][a[1]][a[2]][1],'read('+id+')')}).join('')||'Toque em um versículo para guardar uma nota ou adicioná-lo aos favoritos.'))}
 if(k==='about')page(k,'<h1>Sobre a edição</h1><article>Feito Por Jose Willame · Edição gratuita. Harpa Cristã • 640 hinos. Letras organizadas por Daniel Liberato da Silva, com revisão da coleção. A licença do texto bíblico não abrange o hinário. O coro aparece uma vez e pode ser repetido entre as estrofes.<p>Bíblia Livre © 2018 Diego Santos, Mario Sérgio e Marco Teles. <a href="https://ebible.org/porbr2018/copyright.htm">Fonte</a> · <a href="https://creativecommons.org/licenses/by/3.0/br/">CC BY 3.0 Brasil</a>. Texto adaptado da revisão 10, com ajustes de grafia, numeração, espaços, emendas em Nm 16,33, Jz 20,42, 2Sm 16,2 e Pv 23,25 e omissão de notas. Há trechos incompletos na fonte, como Lucas 14,4–5. A ausência de texto em Atos 28,29 foi indicada na edição. As cores, estudos e orações são editoriais. Mapas esquemáticos sem escala.</p>Notas e progresso ficam neste navegador quando o armazenamento está disponível. Limpar dados ou mudar de aparelho pode causar perda. A narração usa a voz do dispositivo, que pode depender de serviços externos.</article>')
 }
 const high=[];V.forEach((b,k)=>b.forEach((c,j)=>c.forEach((v,i)=>{if(v[3])high.push([k,j,i])})));
@@ -161,22 +161,56 @@ function dict(){page('study',btn('‹ Estudos',"go('study')")+'<h1>Dicionário</
 function filterDict(q){$('entries').innerHTML=D.filter(([n])=>norm(n).includes(norm(q))).map(([n,r,w])=>{let [k,c,v]=r.split(' ').map(Number),a=[k-1,c-1,V[k-1][c-1].findIndex(x=>+x[0]===v)];return '<article><h3>'+esc(n)+'</h3><p>'+esc(w)+'</p>'+btn(ref(a),'read('+a+')')+'</article>'}).join('')||'Nenhum verbete encontrado.'}
 function backup(){
 let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='Minha-Jornada.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
-async function restore(file){
-if(!file)return;
-try{
-const o=JSON.parse(await file.text()),valid=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isInteger)&&!!V[a[0]]?.[a[1]]?.[a[2]];
-if(!valid(o.pos)||!o.notes||typeof o.notes!=='object'||Array.isArray(o.notes)||Object.entries(o.notes).some(([k,v])=>!/^\d+,\d+,\d+$/.test(k)||!valid(k.split(',').map(Number))||typeof v!=='string'))throw Error();
-$('pop').innerHTML='<h3>Importar leitura?</h3><p>A posição será substituída. As notas atuais serão preservadas em caso de conflito.</p>'+btn('Cancelar','closePop()')+' <button id=apply class=primary>Importar</button>';
-$('apply').onclick=()=>{if([30,90,365].includes(o.days))state.days=o.days;
-if(o.done&&typeof o.done==='object')for(let [key,date] of Object.entries(o.done))if(/^\d+,\d+$/.test(key)&&valid([...key.split(',').map(Number),0])&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&!state.done[key])state.done[key]=date;
-migrate(o);
-for(let field of ['journal','memory'])if(o[field]&&typeof o[field]==='object'){
- state[field]??={};for(const [id,v] of Object.entries(o[field]))if(/^\d+,\d+$/.test(id)&&!Object.hasOwn(state[field],id)&&(field==='memory'?typeof v==='boolean':typeof v==='string'&&v.length<=5000))state[field][id]=v}
-if(o.hymnStars&&typeof o.hymnStars==='object'){state.hymnStars??={};for(let [n,v]of Object.entries(o.hymnStars))if(/^\d{1,3}$/.test(n)&&hymns[n]&&v===true)state.hymnStars[n]=true}
-if(Number.isInteger(o.lastSong)&&hymns[o.lastSong])state.lastSong=o.lastSong;
-state.pos=o.pos;state.started=true;state.notes={...o.notes,...state.notes};if(store())toast('Leitura importada');closePop();go('saved')};$('pop').showModal()
-}catch{toast('Arquivo de leitura inválido')}
+async function restore(file,sender=null){
+ if(!file)return;
+ try{
+ const o=JSON.parse(await file.text());
+ const valid=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isInteger)&&!!V[a[0]]?.[a[1]]?.[a[2]];
+ const dict=x=>x&&typeof x==='object'&&!Array.isArray(x);
+ if(!valid(o.pos)||!dict(o.notes)||Object.entries(o.notes).some(([k,v])=>!/^\d+,\d+,\d+$/.test(k)||!valid(k.split(',').map(Number))||typeof v!=='string'))throw Error();
+ migrate(o);
+ if(!valid(o.pos)||Object.keys(o.notes).some(k=>!valid(k.split(',').map(Number))))throw Error();
+ const key='jornada-pages-'+new URL('.',location.href).pathname;
+ const before=localStorage.getItem(key);
+ const initial=JSON.stringify(state);
+ const merged=JSON.parse(JSON.stringify(state));
+ for(const field of ['notes','journal','memory','done','hymnStars']){
+ merged[field]??={};
+ if(!dict(o[field]))continue;
+ for(const [id,value] of Object.entries(o[field])){
+ if(field==='hymnStars'){
+ if(/^\d{1,3}$/.test(id)&&hymns[id]&&value===true)merged[field][id]=true;
+ continue
+ }
+ if(field!=='notes'&&!/^\d+,\d+$/.test(id))continue;
+ const current=merged[field][id];
+ if(field==='done'){
+ if(!current&&valid([...id.split(',').map(Number),0])&&typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value))merged.done[id]=value
+ }else if(field==='memory'){if(value===true)merged.memory[id]=true}
+ else if(typeof value==='string'){
+ if(!current)merged[field][id]=value;
+ else if(value&&current!==value&&!current.split('\n\n— Leitura anterior —\n').includes(value))merged[field][id]=current+'\n\n— Leitura anterior —\n'+value
+ }
+ }
+ }
+ if(state.lastSong==null&&Number.isInteger(o.lastSong)&&hymns[o.lastSong])merged.lastSong=o.lastSong;
+ if(!state.started&&!meter()&&[30,90,365].includes(o.days))merged.days=o.days;
+ dialogMove(`<h2>Trazer sua leitura?</h2><p>${Object.keys(o.notes).length} favoritos e notas · ${Object.keys(o.done||{}).length} capítulos marcados</p><p>Seus registros atuais serão mantidos. Anotações diferentes no mesmo versículo ficarão juntas.</p><label><input style="width:auto" id=takePos type=checkbox ${o.started!==false?'checked':''}> Retomar em ${esc(ref(o.pos))}</label><p id=importWarning role=status></p><button id=apply class="primary full">Importar leitura</button><button class=full onclick="closePop()">Cancelar</button>`);
+ $('apply').onclick=()=>{
+ try{
+ if(localStorage.getItem(key)!==before||JSON.stringify(state)!==initial){$('importWarning').textContent='A leitura mudou em outra aba. Atualize a página e tente novamente.';return}
+ if($('takePos').checked){merged.pos=o.pos;merged.started=true}
+ localStorage.setItem(key,JSON.stringify(merged))
+ }catch{$('importWarning').textContent='Não foi possível salvar. Confira o espaço disponível e mantenha a cópia original.';return}
+ state=merged;
+ if(legacy)localStorage.removeItem('jb-moved-v1');
+ if(sender)sender.postMessage('jb-saved',oldOrigin);
+ history.replaceState(null,'',location.pathname);
+ closePop();go('saved');toast('Leitura importada com sucesso')
+ }
+ }catch{dialogMove('<h2>Importação não concluída</h2><p>Confira o arquivo Minha-Jornada.json e o acesso ao armazenamento do navegador.</p><button class=full onclick="transfer()">Voltar</button>')}
 }
+
 
 const chaptersAll=V.flatMap((b,k)=>b.map((_,c)=>[k,c]));
 const dayKey=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
@@ -243,10 +277,58 @@ function applyEdition(x){edition=x;original.forEach((v,i)=>P[i]=x.prayers[i]||v)
 try{applyEdition(cleanEdition(JSON.parse(localStorage.getItem('jb-edicao-v1'))))}catch{}
 style();if(location.hash==='#harpa')hymnBook();else go(location.hash==='#biblioteca'?'books':location.hash==='#estudos'?'study':'home');
 getEdition().then(x=>{let changed=JSON.stringify(edition)!==JSON.stringify(x);applyEdition(x);if(changed&&$('donation18')&&$('pop').open)supportBox(previewPeriod);if(changed&&screenKey==='home'&&!reading)go('home');localStorage.setItem('jb-edicao-v1',JSON.stringify(x))}).catch(()=>{});
+const oldOrigin='https://netgamestraining.github.io',newOrigin='https://jornadabiblicamundial.github.io';
+const legacy=location.origin===oldOrigin;
+const nextHash=/^#(ler=\d{1,2}-\d{1,3}-\d{1,3}|apoio(-manha|-tarde|-noite)?|biblioteca|estudos|harpa)$/.test(location.hash)?location.hash:'';
+const destination=newOrigin+'/'+nextHash;
+let receiver,sentSnapshot,sentRaw;
+function dialogMove(html){
+ const box=$('pop');
+ if(box.open)box.close();
+ box.innerHTML='<small>Jornada Bíblica Mundial</small>'+html;
+ box.showModal()
+}
 function transfer(){
-const [k,c,i]=state.pos;
-$('pop').innerHTML=`<small>Jornada Bíblica • 5.0</small><h2>Levar minha leitura</h2><p>Continue a partir de ${esc(ref(state.pos))} com suas notas, favoritos e capítulos lidos.</p><p>Baixe uma cópia e, na versão 5.0, abra <b>Salvos → Importar dados</b>. Entre na conta antes de importar se quiser sincronizar.</p><p class=muted>A cópia contém anotações pessoais em texto simples. Guarde o arquivo em local privado. A exportação não envia dados ao servidor.</p><button class="primary full" onclick="backup()">Baixar Minha-Jornada.json</button><button class="full" onclick="closePop()">Voltar</button>`;
-$('pop').showModal()
+ if(!legacy){
+ dialogMove(`<h2>Minha leitura</h2><p>Para recuperar sua leitura, abra o endereço antigo no aparelho e navegador que usava antes.</p><a class="full" href="${oldOrigin}/Jornada-Biblica/#transferir">Recuperar do site antigo →</a><p>Se já baixou Minha-Jornada.json, escolha o arquivo abaixo. Ele contém dados pessoais. Guarde-o em local privado.</p><button class="primary full" onclick="$('moveFile').click()">Importar arquivo</button><input hidden type=file id=moveFile accept=".json" onchange="restore(this.files[0])"><button class=full onclick="backup()">Baixar cópia atual</button><button class=full onclick="closePop()">Voltar</button>`);return
+ }
+ dialogMove(`<h2>Sua Bíblia mudou de endereço</h2><p>Continue em <b>jornadabiblicamundial.github.io</b> com sua leitura, favoritos, notas, diário e hinos salvos.</p><p>Ao tocar em transferir, uma nova aba receberá uma cópia neste navegador. Confirme a importação lá. O original fica neste aparelho.</p><button class="primary full" id=sendMove>Transferir minha leitura →</button><p role=status id=moveInfo></p><details><summary>Prefiro usar um arquivo</summary><p>Baixe Minha-Jornada.json e importe no novo site. O arquivo contém anotações pessoais em texto simples. Guarde-o em local privado.</p><button class=full onclick="backup()">Baixar cópia</button><a href="${newOrigin}/#importar">Abrir importação →</a></details><button class=full onclick="closePop()">Continuar aqui por enquanto</button>`);
+ $('sendMove').onclick=()=>{
+ try{sentRaw=localStorage.getItem('jornada-pages-/Jornada-Biblica/')}catch{}
+ receiver=window.open(newOrigin+'/#receber','_blank');
+ $('moveInfo').textContent=receiver?'Confirme na nova aba. Se ela não abrir corretamente, use a opção de arquivo.':'A nova aba foi bloqueada. Use a opção de arquivo abaixo.'
+ }
+}
+function migrationStart(){
+ if(legacy){
+ addEventListener('message',e=>{
+ if(!receiver||e.origin!==newOrigin||e.source!==receiver)return;
+ if(e.data==='jb-ready'){sentSnapshot=JSON.stringify(state);receiver.postMessage({type:'jb-copy',payload:sentSnapshot},newOrigin)}
+ if(e.data==='jb-saved'){
+ receiver=null;
+ try{if(sentSnapshot===JSON.stringify(state)&&sentRaw===localStorage.getItem('jornada-pages-/Jornada-Biblica/'))localStorage.setItem('jb-moved-v1','yes')}catch{}
+ if($('moveInfo'))$('moveInfo').textContent='Leitura copiada. Na próxima visita, você irá ao novo endereço.';
+ }
+ });
+ if(!navigator.onLine&&location.hash!=='#transferir')return;
+ try{
+ const raw=localStorage.getItem('jornada-pages-'+new URL('.',location.href).pathname);
+ if(location.hash!=='#transferir'&&(!raw||localStorage.getItem('jb-moved-v1')==='yes')){
+ location.replace(destination);return
+ }
+ }catch{}
+ transfer()
+ }else if(location.hash==='#receber'&&opener){
+ const sourceWindow=opener;
+ const receive=e=>{
+ if(e.source!==sourceWindow||e.origin!==oldOrigin||e.data?.type!=='jb-copy'||typeof e.data.payload!=='string')return;
+ removeEventListener('message',receive);
+ restore(new Blob([e.data.payload]),sourceWindow)
+ };
+ addEventListener('message',receive);
+ transfer();
+ sourceWindow.postMessage('jb-ready',oldOrigin)
+ }else if(['#receber','#importar'].includes(location.hash))transfer()
 }
 function incoming(){
 const m=location.hash.match(/^#ler=(\d{1,2})-(\d{1,3})-(\d{1,3})$/);
@@ -255,6 +337,4 @@ let k=+m[1]-1,c=+m[2]-1,i=V[k]?.[c]?.findIndex(v=>v[0]===m[3]);
 if(i>=0)read(k,c,i)
 }
 window.addEventListener('hashchange',()=>{if(location.hash==='#harpa')hymnBook();else if(location.hash==='#estudos')go('study');else if(location.hash==='#biblioteca')go('books');else incoming()});
-incoming()
-
-launchGift();
+if(legacy){migrationStart()}else{incoming();launchGift();migrationStart()}

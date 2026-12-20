@@ -20,7 +20,7 @@ function showStudy(){let [k,c]=state.pos;$('pop').innerHTML=studyBox(k,c)+btn('F
 function unit(v,n){
  const [k,c]=state.pos,h=headings[[k+1,c+1,v[0]]],last=n===V[k][c].length-1;
  const ps=k===18&&({0:'PRIMEIRO · Salmos 1 a 41',41:'SEGUNDO · Salmos 42 a 72',72:'TERCEIRO · Salmos 73 a 89',89:'QUARTO · Salmos 90 a 106',106:'QUINTO · Salmos 107 a 150'})[c];
- return '<section class="unit">'+(!c&&!n?mast(k):'')+(!n&&ps?'<div class="ps">LIVRO '+ps+'</div>':'')+(h?'<h3 class="rubric">'+esc(h[0])+'</h3>'+(h[1]?'<div class="parallel">'+esc(h[1])+'</div>':''):'')+verseHTML(v,n)+(last?studyBox(k,c)+(c===V[k].length-1?btn('As três orações de '+B[k].name,'prayer('+k+')'):''):'')+'</section>'
+ return '<section class="unit">'+(!c&&!n?mast(k):'')+(!n&&ps?'<div class="ps">LIVRO '+ps+'</div>':'')+(h?'<h3 class="rubric">'+esc(h[0])+'</h3>'+(h[1]?'<div class="parallel">'+esc(h[1])+'</div>':''):'')+verseHTML(v,n)+(last?studyBox(k,c)+(c===V[k].length-1?btn('As três orações de '+B[k].name,'prayer('+k+')'):'')+(k===65&&c===21?btn('Harpa Cristã · 640 hinos','hymnBook()'):''):'')+'</section>'
 }
 function overview(k){
  const [meta,...parts]=introductions[k];
@@ -33,7 +33,7 @@ function memory(i=0){
 }
 function chronology(){page('study',btn('‹ Estudos',"go('study')")+'<h1>Linha do tempo</h1>'+timeline.map(([t,r],i)=>card(t,r,'read('+[0,0,1,5,9,10,11,14,41,40,39,43][i]+','+[0,11,13,2,4,11,24,0,1,0,27,1][i]+')')).join(''))}
 function journal(i=89){
- const all=[...journals,...B.map(b=>['Antes de ler',b.name,['O que já conheço deste livro?','Uma pergunta que levo para a leitura','Uma passagem para guardar']]),['Diário espiritual','Minha leitura',['Data','Passagem','O que aprendi hoje?','Meu compromisso','Motivos de gratidão']],['Dedicatória','Esta Bíblia pertence a',['Nome','Dedicatória','Data']],['Memórias de fé','Minha caminhada',['Lugar ou ocasião','Data','O que desejo guardar desta caminhada']]];
+ const all=[...journals,...B.map(b=>['Antes de ler',b.name,['O que já conheço deste livro?','Uma pergunta que levo para a leitura','Uma passagem para guardar']]),['Diário espiritual','Minha leitura',['Data','Passagem','O que aprendi hoje?','Meu compromisso','Motivos de gratidão']],['Dedicatória','Esta Bíblia pertence a',['Nome','Dedicatória','Data']],['Memórias de fé','Minha caminhada',['Lugar ou ocasião','Data','O que desejo guardar desta caminhada']],...notePads];
  const [sub,t,fields]=all[i];
  page('saved',btn('‹ Meu espaço',"go('saved')")+'<h1>Meu caderno</h1><select aria-label="Folha" onchange="journal(+this.value)">'+all.map(([a,b],j)=>'<option value="'+j+'" '+(j===i?'selected':'')+'>'+esc(a+' · '+b)+'</option>').join('')+'</select><article><small>'+esc(sub)+'</small><h2>'+esc(t)+'</h2>'+fields.map((f,j)=>'<label>'+esc(f)+'<textarea maxlength=5000 rows=3 oninput="(state.journal??={})[\''+i+','+j+'\']=this.value;store()">'+esc(state.journal?.[i+','+j]||'')+'</textarea></label>').join('')+'</article><p>Salvo neste navegador. Use Exportar dados para guardar uma cópia.</p>')
 }

@@ -10,7 +10,7 @@ function preview(){
  if(tab===3&&img!=='cover'){src=draft.images[img]||portraits[img];h=people[img][0];c='Retrato';t=''}
  if(tab===4){h='Apoie esta obra';t=draft.support||'Contribuição voluntária via Pix.';c=draft.pix||'Pix indisponível até informar uma chave'}
  el('head').textContent=h;el('sample').textContent=t;el('caption').textContent=c;el('pic').hidden=[1,2,4].includes(tab);
- if(!el('pic').hidden&&el('pic').getAttribute('src')!==src&&(/^https:\/\//.test(src)||src.startsWith('data:image/')))el('pic').src=src
+ if(src.startsWith('acervo/'))src='../'+src; if(!el('pic').hidden&&el('pic').getAttribute('src')!==src&&(/^https:\/\//.test(src)||src.startsWith('data:image/')||src.startsWith('../acervo/')))el('pic').src=src
 }
 function add(tag,title){let l=document.createElement('label'),e=document.createElement(tag);l.textContent=title;l.append(e);el('form').append(l);return e}
 function field(title,value,n,cb,rows=0){let e=add(rows?'textarea':'input',title);if(rows)e.rows=rows;e.maxLength=n;e.value=value||'';e.oninput=()=>{cb(e.value);save()}}

@@ -1,11 +1,11 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atualizar • Jornada Bíblica</title>
-<style>body{background:#073931;color:#fff5da;display:grid;place-items:center;min-height:95vh;margin:0;font:17px/1.6 system-ui}main{text-align:center;padding:28px;max-width:420px}h1{font:36px Georgia}small{letter-spacing:3px;color:#eccd8f}a,button{background:#efd397;color:#053931;padding:12px;border:0;border-radius:12px;font:600 16px system-ui;text-decoration:none}p{margin-bottom:28px}</style>
-<main><small>✦ JORNADA BÍBLICA</small><h1>Biblioteca ilustrada</h1><p role="status" id="status">Preparando a edição 1.6. Suas notas e seus favoritos serão preservados.</p><button hidden onclick="location.reload()">Tentar novamente</button><a href="./#biblioteca">Abrir biblioteca</a></main>
+<style>body{background:#073931;color:#fff5da;display:grid;place-items:center;min-height:95vh;margin:0;font:17px/1.7 system-ui}main{text-align:center;padding:28px;max-width:420px}h1{font:36px Georgia}small{letter-spacing:3px;color:#eccd8f}a,button{background:#efd397;color:#053931;padding:12px;border:0;border-radius:12px;font:600 16px system-ui;text-decoration:none}p{margin-bottom:28px}</style>
+<main><small>✦ JORNADA BÍBLICA</small><h1>Biblioteca ilustrada</h1><p role="status" id="status">Preparando a edição 1.7. Suas notas e seus favoritos serão preservados.</p><button hidden onclick="location.reload()">Tentar novamente</button><a href="./#estudos">Abrir biblioteca</a></main>
 <script>
 const statusText=document.querySelector('#status');
 function retry(){statusText.textContent='Não foi possível confirmar a atualização. Confira sua conexão e tente novamente.';document.querySelector('button').hidden=false}
 async function update(){
- if(!navigator.serviceWorker){location.replace('./?ed=16#biblioteca');return}
+ if(!navigator.serviceWorker){location.replace('./?ed=17#estudos');return}
  const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
  await reg.update().catch(()=>{});
  for(let i=0;i<90;i++){
@@ -16,7 +16,7 @@ async function update(){
   });
   navigator.serviceWorker.controller?.postMessage('edition',[channel.port2]);
   const v=await answer;channel.port1.close();
-  if(v==='1.6'){location.replace('./#biblioteca');return}
+  if(v==='1.7'){location.replace('./#estudos');return}
  }
  retry()
 }

@@ -8,7 +8,7 @@ function preview(){
  if(tab===1){h=B[book].name;t=draft.books[book]||'Introdução opcional';c=B[book].count+' capítulos'}
  if(tab===2){h=a[0];t=a.slice(2).join('\n\n');c=a[1]}
  if(tab===3&&img!=='cover'){src=draft.images[img]||portraits[img];h=people[img][0];c='Retrato';t=''}
- if(tab===4){h='Apoie esta obra';t=draft.support||'Contribuição voluntária via Pix.';c=draft.pix||'Oculto até informar uma chave'}
+ if(tab===4){h='Apoie esta obra';t=draft.support||'Contribuição voluntária via Pix.';c=draft.pix||'Pix indisponível até informar uma chave'}
  el('head').textContent=h;el('sample').textContent=t;el('caption').textContent=c;el('pic').hidden=[1,2,4].includes(tab);
  if(!el('pic').hidden&&el('pic').getAttribute('src')!==src&&(/^https:\/\//.test(src)||src.startsWith('data:image/')))el('pic').src=src
 }
@@ -23,7 +23,7 @@ function render(){
  if(tab===1){el('form').append('A introdução aparece acima dos capítulos. O texto bíblico permanece intacto.');field('Introdução ao livro',draft.books[book],3000,x=>draft.books[book]=x,9)}
  if(tab===2){select('Oração',['Primeira','Segunda','Terceira'],pr,i=>pr=i);let k=book*3+pr,a=[...(draft.prayers[k]||P[k])];for(let i=0;i<3;i++)field(['Título','Referência','Oração • um parágrafo por linha'][i],i===2?a.slice(2).join('\n'):a[i],i===2?6000:180,x=>{if(i===2)a.splice(2,a.length,...x.split('\n').filter(v=>v.trim()));else a[i]=x;draft.prayers[k]=a},i===2?9:0)}
  if(tab===3){select('Imagem',['Capa',...people.map(a=>a[0])],img==='cover'?0:+img+1,i=>img=i?String(i-1):'cover');field('Endereço HTTPS da imagem',draft.images[img],500,x=>draft.images[img]=x);el('form').append('Use JPG, PNG ou WebP. Deixe vazio para restaurar a imagem original. Imagens externas podem exigir internet.')}
- if(tab===4){el('form').append('A chave será pública, inclusive no histórico do GitHub. Prefira uma chave aleatória. Deixe em branco para ocultar o apoio.');field('Chave Pix',draft.pix,100,x=>draft.pix=x);field('Mensagem de apoio',draft.support,250,x=>draft.support=x,5)}
+ if(tab===4){el('form').append('A chave será pública, inclusive no histórico do GitHub. Prefira uma chave aleatória. Deixe em branco para desativar o Pix e manter o botão de apoio.');field('Chave Pix',draft.pix,100,x=>draft.pix=x);field('Mensagem de apoio',draft.support,250,x=>draft.support=x,5)}
  preview()
 }
 function checked(){try{return json(cleanEdition(draft))}catch(e){msg(e.message);throw e}}
